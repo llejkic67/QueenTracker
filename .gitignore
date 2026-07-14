@@ -1,0 +1,24 @@
+# Zavisnosti
+node_modules/
+
+# Okruženje / tajne (NIKAD na git)
+.env
+.env.*
+!.env.example
+
+# Tekst zadatka (nije deo koda)
+*.pdf
+
+# Build izlaz
+dist/
+build/
+
+# Logovi
+*.log
+npm-debug.log*
+
+# OS / editori
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
