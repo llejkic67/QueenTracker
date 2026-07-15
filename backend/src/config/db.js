@@ -7,7 +7,7 @@ const path = require('path');
 const mysql = require('mysql2/promise');
 // Učitaj .env po apsolutnoj putanji (backend/.env), da radi bez obzira
 // odakle je proces pokrenut (npm run dev, test skripta, itd.).
-require('dotenv').config({ path: path.join(__dirname, '..', '..', '.env') });
+require('dotenv').config({ path: path.join(__dirname, '..', '..', '.env'), quiet: true });
 
 const pool = mysql.createPool({
   host: process.env.DB_HOST,
@@ -18,6 +18,7 @@ const pool = mysql.createPool({
   waitForConnections: true,
   connectionLimit: 10,
   queueLimit: 0,
+  dateStrings: true, // DATE se vraća kao 'YYYY-MM-DD' string (bez zabune sa vremenskim zonama)
 });
 
 // Uzme jednu konekciju iz pool-a i pokuša trivijalan upit.
