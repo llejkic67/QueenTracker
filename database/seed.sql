@@ -9,8 +9,8 @@ USE queen_tracker;
 INSERT IGNORE INTO hive_types (name) VALUES
   ('Langstroth-Root (LR)'),
   ('Dadan-Blat (DB)'),
-  ('Alberti-Žnideršič (AŽ)'),
-  ('Pološka'),
+  ('Alberti-Znidersic (AZ)'),
+  ('Poloska'),
   ('Nukleus');
 
 -- Rase matica
