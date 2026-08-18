@@ -25,6 +25,17 @@ interface Check {
   hive_code: string;
 }
 
+// Broj dana od datuma (YYYY-MM-DD) do danas.
+function daysSince(dateStr: string): number {
+  const d = new Date(dateStr + 'T00:00:00');
+  return Math.max(0, Math.floor((Date.now() - d.getTime()) / 86400000));
+}
+function daniText(n: number): string {
+  if (n === 0) return 'danas';
+  if (n === 1) return 'juče';
+  return `pre ${n} dana`;
+}
+
 export default function QueenDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -62,6 +73,22 @@ export default function QueenDetailPage() {
   if (error) return <div className="alert alert-error">{error}</div>;
   if (!queen || !stats) return null;
 
+  // Profil kvaliteta — računa se iz istorije kontrola (sortirane od najnovije ka starijoj).
+  const lastSeen = checks.find((c) => c.queen_seen);
+  const trend: 'up' | 'down' | 'flat' | null =
+    checks.length >= 2
+      ? Number(checks[0].total_score) > Number(checks[1].total_score)
+        ? 'up'
+        : Number(checks[0].total_score) < Number(checks[1].total_score)
+          ? 'down'
+          : 'flat'
+      : null;
+  const trendMeta: Record<'up' | 'down' | 'flat', { cls: string; label: string }> = {
+    up: { cls: 'rec-zadrzati', label: '↑ Raste' },
+    down: { cls: 'rec-hitno_zameniti', label: '↓ Pada' },
+    flat: { cls: 'status-prodata', label: '→ Stabilno' },
+  };
+
   return (
     <div>
       <p className="mt-1"><Link to="/matice">← Nazad na matice</Link></p>
@@ -71,6 +98,14 @@ export default function QueenDetailPage() {
           <Link to={`/matice/${queen.id}/izmena`} className="btn btn-secondary btn-sm">Izmeni</Link>
           <button className="btn btn-danger btn-sm" onClick={archive}>Arhiviraj</button>
         </div>
+      </div>
+
+      <div className="card" style={{ marginBottom: '1.25rem', display: 'flex', gap: '1.5rem', flexWrap: 'wrap', alignItems: 'center' }}>
+        <span><span className="muted">Poslednji put viđena: </span><strong>{lastSeen ? daniText(daysSince(lastSeen.check_date)) : 'nije viđena u kontrolama'}</strong></span>
+        <span className="flex" style={{ gap: '0.45rem' }}>
+          <span className="muted">Trend kvaliteta:</span>
+          {trend ? <span className={`badge ${trendMeta[trend].cls}`}>{trendMeta[trend].label}</span> : <span className="muted">— (potrebne 2 kontrole)</span>}
+        </span>
       </div>
 
       <div className="stat-row">
